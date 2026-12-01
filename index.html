@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Consulta de apontamento</title>
+<style>
+:root{
+  /* Layout: coluna única; busca no topo, resultado em cartões por mês. */
+  --paper:#f4f6f9; --card:#ffffff; --ink:#14233b; --muted:#5b6679; --line:#d5dbe5; --navy:#1f3864; --navy-ink:#ffffff;
+  --ok:#17653f; --ok-bg:#dff1e7; --warn:#8a5a00; --warn-bg:#fcefd0; --bad:#a8211a; --bad-bg:#fadedb; --off:#6b7585; --off-bg:#eceff3; --focus:#1a5fd1;
+  --font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --paper:#0f1724; --card:#17212f; --ink:#e8edf5; --muted:#9aa7bb; --line:#2b394d; --navy:#7fa6f0; --navy-ink:#0f1724;
+  --ok:#7fd6a4; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f12; --bad:#ff9d94; --bad-bg:#4a1f1c; --off:#9aa7bb; --off-bg:#222e40; --focus:#8fb8ff;}}
+:root[data-theme="dark"]{color-scheme:dark; --paper:#0f1724; --card:#17212f; --ink:#e8edf5; --muted:#9aa7bb; --line:#2b394d; --navy:#7fa6f0; --navy-ink:#0f1724;
+  --ok:#7fd6a4; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f12; --bad:#ff9d94; --bad-bg:#4a1f1c; --off:#9aa7bb; --off-bg:#222e40; --focus:#8fb8ff;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:6px}
+h1{font-size:1.45rem;margin:0;text-wrap:balance}
+.stamp{margin:0;color:var(--muted);font-size:.92rem}
+.stamp b{color:var(--ink);font-variant-numeric:tabular-nums}
+.demo{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0}
+label{font-weight:600;font-size:.92rem}
+input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+.btn{font:inherit;font-weight:600;background:var(--navy);color:var(--navy-ink);border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.hint{margin:0;color:var(--muted);font-size:.88rem}
+.err{margin:0;color:var(--bad);font-weight:600;font-size:.92rem}
+ul.names{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+ul.names li+li{border-top:1px solid var(--line)}
+ul.names button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 12px;min-height:44px;cursor:pointer;align-items:center}
+ul.names button:hover{background:var(--off-bg)}
+ul.names button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+ul.names small{color:var(--muted);white-space:nowrap}
+.empty{padding:12px;color:var(--muted)}
+.person{display:flex;flex-direction:column;gap:16px}
+.who h2{margin:0;font-size:1.25rem;text-wrap:balance}
+.who p{margin:2px 0 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile span{display:block;color:var(--muted);font-size:.88rem}
+.tile strong{font-size:1.8rem;font-variant-numeric:tabular-nums}
+.tile span.u{display:inline;font-size:.88rem}
+.tile.bad strong{color:var(--bad)} .tile.ok strong{color:var(--ok)}
+.years{display:flex;gap:8px;flex-wrap:wrap}
+.years button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.years button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.month{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.month h3{margin:0;font-size:1rem;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.month h3 em{font-style:normal;font-size:.82rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+em.bad{background:var(--bad-bg);color:var(--bad)} em.ok{background:var(--ok-bg);color:var(--ok)} em.off{background:var(--off-bg);color:var(--off)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;list-style:none;margin:0;padding:0}
+.grid .h{font-size:.72rem;color:var(--muted);text-align:center}
+.d{min-height:40px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;font-variant-numeric:tabular-nums;line-height:1.1;border:1px solid transparent}
+.d i{font-style:normal;font-size:.7rem;font-weight:700}
+.d.C{background:var(--ok-bg);color:var(--ok)}
+.d.I{background:var(--warn-bg);color:var(--warn);border-color:var(--warn);font-weight:700}
+.d.S{background:var(--bad-bg);color:var(--bad);border-color:var(--bad);font-weight:700}
+.d.N{background:var(--off-bg);color:var(--off)}
+.d.A{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.d.X,.d.blank{visibility:hidden}
+.list{margin:0;font-size:.9rem}
+.list b{font-variant-numeric:tabular-nums}
+.list .s b{color:var(--bad)} .list .i b{color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .d{width:30px;min-height:26px;font-size:.7rem;flex:none}
+.note{font-size:.88rem;color:var(--muted);margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<h1>Consulta de apontamento de horas</h1>
+<p class="stamp" id="stamp"></p>
+<div class="demo" id="demo" hidden>DEMO com dados fictícios. Nenhum nome desta página é de um colaborador real.</div>
+</header>
+<section class="panel" id="trava" hidden aria-label="Código de acesso">
+<form id="form-codigo" class="row">
+<div class="field"><label for="codigo">Código de acesso</label><input id="codigo" type="password" autocomplete="current-password" placeholder="Código enviado no grupo"></div>
+<button class="btn" id="entrar" type="submit">Entrar</button>
+</form>
+<p class="err" id="erro" hidden>Código incorreto. Confira o código mais recente enviado no grupo.</p>
+<p class="hint">O código fica salvo neste aparelho; não é preciso digitar de novo.</p>
+</section>
+<section class="panel" id="busca-painel" hidden aria-label="Escolher colaborador">
+<div class="row">
+<div class="field"><label for="setor">Setor</label><select id="setor"><option value="">Todos os setores</option></select></div>
+<div class="field"><label for="busca">Seu nome</label><input id="busca" type="search" autocomplete="off" placeholder="Digite parte do nome"></div>
+</div>
+<p class="hint" id="contagem" aria-live="polite"></p>
+<ul class="names" id="nomes"></ul>
+</section>
+<section class="person" id="resultado" hidden aria-label="Resultado">
+<div class="who"><h2 id="nome"></h2><p id="stsetor"></p></div>
+<div class="years" id="anos" role="group" aria-label="Ano"></div>
+<div class="tiles">
+<div class="tile"><span id="anot"></span><strong id="anod">0</strong></div>
+<div class="tile"><span id="anoht"></span><strong id="anoh">0h</strong></div>
+</div>
+<div class="legend" aria-label="Legenda">
+<span><i class="d C">✓</i>conforme</span><span><i class="d I">−2h</i>horas incompletas (quanto falta)</span><span><i class="d S">✕</i>sem registro</span><span><i class="d N">–</i>sem exigência (feriado, afastamento)</span><span><i class="d A"></i>a apurar</span>
+</div>
+<div class="months" id="meses"></div>
+<p class="note">Esta página mostra o que foi apontado no formulário, não a presença. Horas a mais em um dia não compensam outros dias. Encontrou algo diferente do que você apontou ou trabalhou? Fale com <span id="contato"></span>.</p>
+</section>
+</main>
+<script type="application/json" id="dados">{"demo":true,"atualizado":"2026-12-01T10:07","conferido":"2026-11-30","dados":{"demo":true,"atualizado":"2026-12-01T10:07","conferido":"2026-11-30","contato":"João Pedro ou Lauren","anos":["2026","2027"],"setores":["AVIONICS","HANGAR I","HANGAR II","HIDRÁULICA","PINTURA","TAPEÇARIA"],"pessoas":[{"n":"ANTÔNIO EXEMPLO DA SILVA","s":"HANGAR I","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCCNNSCCCCNNNCCCCNNCCCCCNNSSCCCNNNCCCCNNCCCCCNNCCCCNNNCCSSCNNCAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"277":8,"298":8,"299":8,"328":8,"329":8},"2027":{}}},{"n":"BRUNO MODELO SANTOS","s":"HANGAR I","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCCNNCCSIINNNSCCSNNIISCCNNCSSCCNNNCCSCNNIIICINNCSSSNNNSCCSSNNIAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"279":8,"280":3,"281":0.5,"285":8,"288":8,"291":5,"292":2,"293":8,"299":8,"300":8,"308":8,"312":6,"313":1.5,"314":5,"316":2,"320":8,"321":8,"322":8,"326":8,"329":8,"330":8,"333":0.5},"2027":{}}},{"n":"CARLOS TESTE OLIVEIRA","s":"HANGAR I","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXSCNNCSCCCNNNCCCINNISCCSNNCCSSCNNNCIISNNICCCCNNICSCNNNCCICCNNIAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"273":8,"278":8,"288":4,"291":1.5,"292":8,"295":8,"300":8,"301":8,"307":2,"308":5,"309":8,"312":5,"319":5,"321":8,"328":1,"333":1},"2027":{}}},{"n":"DANIEL DEMONSTRAÇÃO LIMA","s":"HANGAR II","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCINNCCCCCNNNCCSCNNCCCCCNNSCIISNNNCCCCNNCSCCCNNICICNNNCCCSCNNCAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"274":2,"287":8,"298":8,"300":6,"301":3,"302":8,"313":8,"319":1.5,"321":4,"329":8},"2027":{}}},{"n":"EDUARDO FICTÍCIO COSTA","s":"HANGAR II","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCSNNISCSSNNNSSIINNSSISINNSSSIINNNSISINNSISCINNSIISNNNSSSSINNCAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"274":8,"277":0.5,"278":8,"280":8,"281":8,"285":8,"286":8,"287":6,"288":1,"291":8,"292":8,"293":1,"294":8,"295":1,"298":8,"299":8,"300":8,"301":0.5,"302":1.5,"306":8,"307":1.5,"308":8,"309":6,"312":8,"313":5,"314":8,"316":2,"319":8,"320":4,"321":1.5,"322":8,"326":8,"327":8,"328":8,"329":8,"330":1.5},"2027":{}}},{"n":"FÁBIO AMOSTRA PEREIRA","s":"HANGAR II","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCSNNSCCCINNNCSCCNNCCCCCNNCCCICNNNCCCCNNCCSSCNNCCCCNNNCICICNNIAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"274":8,"277":8,"281":6,"286":8,"301":3,"314":8,"315":8,"327":1.5,"329":1.5,"333":2},"2027":{}}},{"n":"GUSTAVO SIMULADO ROCHA","s":"PINTURA","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCSNNSCCICNNNICICNNSSSCCNNCCCSSNNNCSCINNCICCSNNCSCCNNNSCCISNNCAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"274":8,"277":8,"280":0.5,"285":4,"287":2,"291":8,"292":8,"293":8,"301":8,"302":8,"307":8,"309":0.5,"313":3,"316":8,"320":8,"326":8,"329":6,"330":8},"2027":{}}},{"n":"HENRIQUE EXEMPLAR NUNES","s":"PINTURA","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCCNNCCCCCNNNCCCCNNCCCCCNNCCCCCNNNCCCCNNCCCCCNNCCCCNNNCCCCCNNCAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{},"2027":{}}},{"n":"IGOR ILUSTRATIVO MARTINS","s":"TAPEÇARIA","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXSSNNSISIINNNIIIINNISSSSNNSISSSNNNSSISNNSSISINNSISINNNIISSSNNSAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"273":8,"274":8,"277":8,"278":2,"279":8,"280":3,"281":0.5,"285":1.5,"286":3,"287":4,"288":6,"291":1,"292":8,"293":8,"294":8,"295":8,"298":8,"299":5,"300":8,"301":8,"302":8,"306":8,"307":8,"308":2,"309":8,"312":8,"313":8,"314":4,"315":8,"316":4,"319":8,"320":2,"321":8,"322":2,"326":1,"327":1,"328":8,"329":8,"330":8,"333":8},"2027":{}}},{"n":"JOSÉ PROTÓTIPO ALVES","s":"TAPEÇARIA","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCINNCISSCNNNIISINNCICCCNNSSSCCNNNSICINNCIISCNNICCCNNNICCSSNNSAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"274":0.5,"278":4,"279":8,"280":8,"285":4,"286":2,"287":8,"288":0.5,"292":6,"298":8,"299":8,"300":8,"306":8,"307":1,"309":4,"313":0.5,"314":0.5,"315":8,"319":4,"326":0.5,"329":8,"330":8,"333":8},"2027":{}}},{"n":"LEANDRO FANTASIA DIAS","s":"HIDRÁULICA","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXSCNNCCCCCNNNCCCSNNCCCCCNNCCCCCNNNCSSSNNCCSCCNNCCCCNNNCCCCCNNCAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"273":8,"288":8,"307":8,"308":8,"309":8,"314":8},"2027":{}}},{"n":"MARCOS HIPOTÉTICO RAMOS","s":"AVIONICS","a":{"2026":"XXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXXXNNXXXCCNNCCICCNNNCCCCNNCSCCCNNCICSCNNNSSCCNNCCCCCNNCCCSNNNICICCNNIAAAANNAAAAANNAAAAANNNNNNNNNNNNN","2027":"NNNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAANNNAAAAANNAAAAANNAAAAANNAANAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNAAAAANNAAAAANNANAAANNAAAAANNAAAAANNANAAANNAAAAANNNAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAANNAAAAA"},"f":{"2026":{"279":5,"292":8,"299":0.5,"301":8,"306":8,"307":8,"322":8,"326":3,"328":0.5,"333":0.5},"2027":{}}}]}}</script>
+<script>
+(function(){
+'use strict';
+var BOX=JSON.parse(document.getElementById('dados').textContent);
+var MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var ROT={C:'conforme',I:'horas incompletas',S:'sem registro',N:'sem exigência',A:'a apurar',X:''};
+var $=function(i){return document.getElementById(i)};
+var D=null,pessoa=null,ano=null,KEY='conalia_codigo';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+function p2(n){return (n<10?'0':'')+n}
+function fdata(iso){var p=iso.split('T')[0].split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function fhora(iso){var h=iso.split('T')[1];return h?h.slice(0,5).replace(':','h'):''}
+function fh(h){var m=Math.round(h*60),hh=Math.floor(m/60),mm=m%60;return hh+'h'+(mm?p2(mm):'')}
+function lista(a){if(a.length<2)return a.join('');return a.slice(0,-1).join(', ')+' & '+a[a.length-1]}
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+
+function carimbo(){
+  var s=$('stamp');s.textContent='';
+  s.appendChild(document.createTextNode('Atualizado em '));
+  s.appendChild(el('b',null,fdata(BOX.atualizado)+(fhora(BOX.atualizado)?' às '+fhora(BOX.atualizado):'')));
+  s.appendChild(document.createTextNode(' · dias conferidos até '));
+  s.appendChild(el('b',null,fdata(BOX.conferido)));
+  if(BOX.demo)$('demo').hidden=false;
+}
+function abrirDados(obj){
+  D=obj;$('trava').hidden=true;$('busca-painel').hidden=false;$('contato').textContent=D.contato;
+  var sel=$('setor');D.setores.forEach(function(x){var o=el('option',null,x);o.value=x;sel.appendChild(o)});
+  filtrar();
+}
+function decifrar(codigo){
+  var c=BOX.cripto,enc=new TextEncoder();
+  return crypto.subtle.importKey('raw',enc.encode(codigo),'PBKDF2',false,['deriveKey']).then(function(k){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(c.salt),iterations:c.iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])
+  }).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(c.iv)},key,b64(c.ct))})
+    .then(function(buf){return JSON.parse(new TextDecoder().decode(buf))});
+}
+function tentar(codigo,lembrar){
+  $('erro').hidden=true;$('entrar').disabled=true;
+  return decifrar(codigo).then(function(o){
+    if(lembrar){try{localStorage.setItem(KEY,codigo)}catch(e){}}
+    abrirDados(o);
+  }).catch(function(){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    if(lembrar){$('erro').hidden=false}
+  }).then(function(){$('entrar').disabled=false});
+}
+function filtrar(){
+  var q=norm($('busca').value.trim()),st=$('setor').value,ul=$('nomes');ul.textContent='';
+  var r=D.pessoas.filter(function(p){return (!st||p.s===st)&&(!q||norm(p.n).indexOf(q)>=0)});
+  $('contagem').textContent=r.length+(r.length===1?' nome':' nomes');
+  if(!r.length){ul.appendChild(el('li','empty','Nenhum nome encontrado. Confira a grafia ou escolha outro setor.'));return}
+  r.slice(0,60).forEach(function(p){
+    var li=el('li'),b=el('button',null,p.n);b.type='button';b.appendChild(el('small',null,p.s));
+    b.addEventListener('click',function(){abrir(p)});li.appendChild(b);ul.appendChild(li)});
+  if(r.length>60)ul.appendChild(el('li','empty','Mostrando 60 nomes. Digite mais letras para refinar.'));
+}
+function abrir(p){
+  pessoa=p;if(!ano||D.anos.indexOf(ano)<0)ano=D.conferido.slice(0,4);if(D.anos.indexOf(ano)<0)ano=D.anos[0];
+  $('resultado').hidden=false;$('nome').textContent=p.n;$('stsetor').textContent=p.s;
+  botoesAno();desenhar();
+  try{$('resultado').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+}
+function botoesAno(){
+  var c=$('anos');c.textContent='';
+  D.anos.forEach(function(a){var b=el('button',null,a);b.type='button';b.setAttribute('aria-pressed',a===ano?'true':'false');
+    b.addEventListener('click',function(){ano=a;botoesAno();desenhar()});c.appendChild(b)});
+}
+function desenhar(){
+  var p=pessoa,s=p.a[ano]||'',fa=(p.f&&p.f[ano])||{},y=+ano,tot=0,horas=0,box=$('meses'),semCard=null,semH=null,semN=0,semIni=0;box.textContent='';
+  for(var m=0;m<12;m++){
+    var nd=new Date(Date.UTC(y,m+1,0)).getUTCDate(),base=(Date.UTC(y,m,1)-Date.UTC(y,0,1))/86400000,sr=[],inc=[],cnt={C:0,I:0,S:0,N:0,A:0,X:0},cells=[],primeira=true;
+    for(var d=1;d<=nd;d++){
+      var idx=base+d-1,ch=s[idx]||'X',dow=(new Date(Date.UTC(y,m,d)).getUTCDay()+6)%7,f=fa[idx];
+      cnt[ch]++;
+      if(ch==='S'){sr.push(p2(d));horas+=(f===undefined?8:f)}
+      if(ch==='I'){inc.push(p2(d)+' (falta'+(f>1.001?'m ':' ')+fh(f)+')');horas+=f}
+      if(dow>4)continue;
+      if(primeira){for(var k=0;k<dow;k++)cells.push({b:1});primeira=false}
+      cells.push({d:d,c:ch,f:f});
+    }
+    var util=cnt.C+cnt.I+cnt.S+cnt.A,apur=cnt.C+cnt.I+cnt.S,deb=sr.length+inc.length;
+    if(util===0&&cnt.X>0){
+      if(!semCard){semIni=m;semCard=el('section','month');semH=el('h3');semCard.appendChild(semH);semCard.appendChild(el('p','note','Período anterior ao início do controle.'));box.appendChild(semCard)}
+      semN++;semH.textContent='';semH.appendChild(document.createTextNode(semN>1?MES[semIni]+' a '+MES[m]:MES[m]));semH.appendChild(el('em','off','sem apuração'));
+      continue;
+    }
+    var card=el('section','month'),h=el('h3',null,MES[m]);card.appendChild(h);
+    var tag,cls;
+    if(apur===0){tag='a apurar';cls='off'}
+    else if(deb===0){tag='em dia';cls='ok'}
+    else{tag=deb+(deb===1?' dia em débito':' dias em débito');cls='bad'}
+    h.appendChild(el('em',cls,tag));tot+=deb;
+    if(tag==='a apurar'){card.appendChild(el('p','note','Ainda não conferido.'))}
+    else{
+      var g=el('ul','grid');g.setAttribute('aria-label','Dias úteis de '+MES[m]);
+      ['seg','ter','qua','qui','sex'].forEach(function(n){g.appendChild(el('li','h',n))});
+      cells.forEach(function(c){
+        var li=el('li','d '+(c.b?'blank':c.c));
+        if(!c.b){li.appendChild(document.createTextNode(c.d));
+          var sim={C:'✓',S:'✕',N:'–',A:''}[c.c];
+          if(c.c==='I')sim='−'+fh(c.f);
+          if(sim)li.appendChild(el('i',null,sim));
+          li.appendChild(el('span','sr',' '+ROT[c.c]+(c.c==='I'?', faltam '+fh(c.f):'')))}
+        g.appendChild(li)});
+      card.appendChild(g);
+      if(deb){
+        if(sr.length){var a=el('p','list s');a.appendChild(document.createTextNode('Sem registro: '));a.appendChild(el('b',null,lista(sr)));card.appendChild(a)}
+        if(inc.length){var b=el('p','list i');b.appendChild(document.createTextNode('Horas incompletas: '));b.appendChild(el('b',null,lista(inc)));card.appendChild(b)}
+      }else card.appendChild(el('p','list','Nenhum dia em débito.'));
+    }
+    box.appendChild(card);
+  }
+  $('anod').textContent=tot;$('anot').textContent='Dias em débito em '+ano;$('anod').parentNode.className='tile '+(tot?'bad':'ok');
+  $('anoh').textContent=fh(horas);$('anoht').textContent='Horas a lançar em '+ano;$('anoh').parentNode.className='tile '+(horas?'bad':'ok');
+}
+carimbo();
+$('busca').addEventListener('input',function(){if(D)filtrar()});$('setor').addEventListener('change',function(){if(D)filtrar()});
+if(BOX.cripto){
+  $('trava').hidden=false;
+  $('form-codigo').addEventListener('submit',function(e){e.preventDefault();var v=$('codigo').value.trim();if(v)tentar(v,true)});
+  var salvo=null;try{salvo=localStorage.getItem(KEY)}catch(e){}
+  if(salvo)tentar(salvo,false);
+}else abrirDados(BOX.dados);
+})();
+</script>
+</body>
+</html>
