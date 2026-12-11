@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-Hf8+sJhMCRHqawZlXWbUFczqvT7BB9rDC2NFUlUyZAg='; style-src 'sha256-+geu+INFgKpRj1Bcc6gqfSy2J3iNBVghbqhINNv0Yic='; img-src data:; base-uri 'none'; form-action https://submit.jotform.com">
-<meta name="versao" content="6288f13e2112">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-de+OjejRCB0jxaFOdFaWxoFvMYg5fbV1Z7F6RKikYnI='; style-src 'sha256-+geu+INFgKpRj1Bcc6gqfSy2J3iNBVghbqhINNv0Yic='; img-src data:; base-uri 'none'; form-action https://submit.jotform.com">
+<meta name="versao" content="ade0ec19d906">
 <title>Consulta de apontamento</title>
 <style>
 :root{
@@ -411,7 +411,7 @@ function carga(){
   L.itens.forEach(function(x,n){var r=calc(x),b=BLOCOS[n];
     p.push([b[0],JSON.stringify([{'Qual é o Prefixo da Aeronave?':x.av.trim(),'Qual é o número da O.S?':x.os.trim(),'Qual é o número do item?':x.it.trim(),'Quanto tempo foi gasto para executar a tarefa':hm(r.d)}])]);
     p.push([b[1]+'[day]',d[2]],[b[1]+'[month]',d[1]],[b[1]+'[year]',d[0]]);
-    p.push([b[2],'['+x.ini+' ÀS '+x.fim+(r.p?', PAUSA '+r.p+' MIN':'')+'] '+x.desc.trim()]);
+    p.push([b[2],'['+x.ini+' ÀS '+x.fim+(r.p?', PAUSA '+r.p+' MIN':'')+', TOTAL '+hm(r.d)+' H] '+x.desc.trim()]);
     if(b[3])p.push([b[3],n<L.itens.length-1?'SIM':'NÃO'])});
   return p;
 }
